@@ -1,0 +1,10 @@
+model = "gpt-6.2-astra"
+model_reasoning_effort = "xhigh"
+service_tier = "default"
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "context-remaining", "five-hour-limit", "weekly-limit", "fast-mode"]
+fullscreen_transcript = false
+notifications = true
+notification_method = "bel"
+notification_condition = "always"
