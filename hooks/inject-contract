@@ -10,95 +10,98 @@ enclosing directory or an earlier line; the always-included contracts cannot
 be dropped. Project contracts
 (.agents/contracts/**/*.md) follow, outermost directory first.
 
-Usage: <hook payload on stdin> | inject-contract [TARGET]
-TARGET is relative to the project root; without it, output goes to stdout.
+The hook payload (JSON with cwd and session_id) is read from stdin. Log
+messages go to stderr and to /tmp/agents/<session_id>/<cwd>/inject-contract.log.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
-import os
+import logging
 import re
 import sys
-from datetime import datetime
 from pathlib import Path
-from typing import NoReturn
 
-CONTRACT_ROOT = Path.home() / ".config/agents/contracts"
-ALWAYS_INCLUDED = ["general", "writing", "subagents"]
-NUMBERED = re.compile(r"[0-9]{2}[a-z]?-(?P<name>.+)\.md")
-FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
+CONTRACT_ROOT = Path.home() / '.config/agents/contracts'
+ALWAYS_INCLUDED = ['general', 'writing', 'subagents']
+NUMBERED = re.compile(r'[0-9]{2}[a-z]?-(?P<name>.+)\.md')
+FENCE = re.compile(r' {0,3}(`{3,}|~{3,})')
 HOOK_NAME = Path(sys.argv[0]).name
+LOG_FORMAT = '[%(asctime)s] [%(levelname)s] %(message)s'
+LOG_DATE_FORMAT = '%Y-%m-%dT%H:%M:%S%z'
+
+logger = logging.getLogger(__name__)
 
 
-def log(level: str, msg: str) -> None:
-    ts = datetime.now().astimezone().isoformat(timespec="seconds")
-    print(f"[{ts}] [{level}] {msg}", file=sys.stderr)
+class HookError(Exception):
+    """A failure that is logged as its message, without a traceback."""
 
 
-def info(msg: str) -> None:
-    log("INFO", msg)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        'target',
+        nargs='?',
+        type=Path,
+        help='output file, relative to the project root (default: stdout)',
+    )
+    return parser.parse_args()
 
 
-def fatal(msg: str, code: int = 1) -> NoReturn:
-    log("FATAL", msg)
-    sys.exit(code)
-
-
-def init_hook() -> Path:
-    """Read the hook payload, send stderr to the session log, cd into the project."""
+def read_payload() -> tuple[Path, str]:
+    """Return the cwd and session ID from the hook payload on stdin."""
     try:
         payload = json.load(sys.stdin)
-        cwd, session_id = str(payload["cwd"]), str(payload["session_id"])
+        return Path(payload['cwd']), str(payload['session_id'])
     except (ValueError, KeyError, TypeError) as e:
-        fatal(f"Invalid hook payload: {e!r}")
+        raise HookError(f'Invalid hook payload: {e!r}') from e
 
+
+def add_session_log(cwd: Path, session_id: str) -> None:
+    """Also write log messages to the session log, because Codex discards hook stderr."""
     # Absolute path components would discard the session log prefix
-    log_dir = Path("/tmp/agents", session_id, cwd.lstrip("/"))
+    log_dir = Path('/tmp/agents', session_id, str(cwd).lstrip('/'))
     try:
         log_dir.mkdir(parents=True, exist_ok=True)
-        fd = os.open(log_dir / f"{HOOK_NAME}.log", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        handler = logging.FileHandler(log_dir / f'{HOOK_NAME}.log', encoding='utf-8')
     except OSError as e:
-        fatal(f"Failed to create log file in {log_dir}: {e}")
-    sys.stderr.flush()
-    os.dup2(fd, 2)
-    os.close(fd)
-
-    try:
-        os.chdir(cwd)
-    except OSError as e:
-        fatal(f"Failed to change directory to {cwd}: {e}")
-    info(f"Changed to directory: {cwd}")
-    return Path(cwd).resolve()
+        raise HookError(f'Failed to create log file in {log_dir}: {e}') from e
+    handler.setFormatter(logging.Formatter(LOG_FORMAT, LOG_DATE_FORMAT))
+    logging.getLogger().addHandler(handler)
 
 
 def index_global_contracts() -> dict[str, list[Path]]:
     """Map bare name -> numbered contract files in CONTRACT_ROOT."""
     if not CONTRACT_ROOT.is_dir():
-        fatal(f"Contract directory not found: {CONTRACT_ROOT}")
+        raise HookError(f'Contract directory not found: {CONTRACT_ROOT}')
     index: dict[str, list[Path]] = {}
     for path in CONTRACT_ROOT.iterdir():
         m = NUMBERED.fullmatch(path.name)
         if m and path.is_file():
-            index.setdefault(m["name"], []).append(path)
+            index.setdefault(m['name'], []).append(path)
     return index
 
 
 def resolve_global(name: str, index: dict[str, list[Path]], source: str) -> Path:
-    if name.startswith("/"):
+    if name.startswith('/'):
         matches = [Path(name)] if Path(name).is_file() else []
     else:
         matches = index.get(name, [])
     if not matches:
-        fatal(f"Contract not found: {name} (referenced in {source})")
+        raise HookError(f'Contract not found: {name} (referenced in {source})')
     if len(matches) > 1:
-        fatal(f"Ambiguous contract {name!r}: {', '.join(sorted(p.name for p in matches))}")
+        raise HookError(
+            f'Ambiguous contract {name!r}: {", ".join(sorted(p.name for p in matches))}'
+        )
     return matches[0]
 
 
 def read_common(path: Path) -> list[str]:
-    lines = (line.strip() for line in path.read_text(encoding="utf-8").splitlines())
-    return [line for line in lines if line and not line.startswith("#")]
+    lines = (line.strip() for line in path.read_text(encoding='utf-8').splitlines())
+    return [line for line in lines if line and not line.startswith('#')]
 
 
 def demote_headings(text: str) -> str:
@@ -109,16 +112,16 @@ def demote_headings(text: str) -> str:
         if fence is None:
             if m:
                 fence = m[1]
-            elif line.startswith("#"):
-                line = "#" + line
-        elif m and m[1].startswith(fence) and not line[m.end():].strip():
+            elif line.startswith('#'):
+                line = '#' + line
+        elif m and m[1].startswith(fence) and not line[m.end() :].strip():
             fence = None
         out.append(line)
-    return "".join(out)
+    return ''.join(out)
 
 
-def main() -> None:
-    root = init_hook()
+def assemble(root: Path) -> str:
+    """Return the contract text for the project at root."""
     index = index_global_contracts()
 
     global_paths: dict[Path, Path] = {}  # resolved path -> path as found
@@ -129,31 +132,33 @@ def main() -> None:
         global_paths.setdefault(path.resolve(), path)
 
     for name in ALWAYS_INCLUDED:
-        add_global(name, "ALWAYS_INCLUDED")
+        add_global(name, 'ALWAYS_INCLUDED')
     always_included = set(global_paths)
 
     def drop_global(name: str, source: str) -> None:
         if not name:
-            fatal(f"Exclusion without a contract name in {source}")
+            raise HookError(f'Exclusion without a contract name in {source}')
         key = resolve_global(name, index, source).resolve()
         if key in always_included:
-            fatal(f"Contract {name!r} is always included and cannot be excluded (in {source})")
+            raise HookError(
+                f'Contract {name!r} is always included and cannot be excluded (in {source})'
+            )
         if global_paths.pop(key, None) is None:
-            info(f"Exclusion of {name!r} in {source} matched no selected contract")
+            logger.warning('Exclusion of %r in %s matched no selected contract', name, source)
 
     for node in [*reversed(root.parents), root]:
-        contracts = node / ".agents" / "contracts"
+        contracts = node / '.agents' / 'contracts'
         if not contracts.is_dir():
             continue
-        info(f"Processing config in {node}")
-        common = contracts / "common"
+        logger.info('Processing config in %s', node)
+        common = contracts / 'common'
         if common.is_file():
             for entry in read_common(common):
-                if entry.startswith("!"):
+                if entry.startswith('!'):
                     drop_global(entry[1:].strip(), str(common))
                 else:
                     add_global(entry, str(common))
-        project_paths += sorted((p for p in contracts.rglob("*.md") if p.is_file()), key=str)
+        project_paths += sorted((p for p in contracts.rglob('*.md') if p.is_file()), key=str)
 
     ordered = sorted(global_paths.values(), key=lambda p: (p.name, str(p)))
     seen = set(global_paths)
@@ -162,25 +167,50 @@ def main() -> None:
             seen.add(key)
             ordered.append(path)
 
-    sections = ["# AGENTS.md"]
+    sections = ['# AGENTS.md']
     for path in ordered:
-        sections.append(demote_headings(path.read_text(encoding="utf-8")).rstrip("\n"))
-        info(f"Added contract: {path}")
-    text = "\n\n".join(sections) + "\n"
+        sections.append(demote_headings(path.read_text(encoding='utf-8')).rstrip('\n'))
+        logger.info('Added contract: %s', path)
+    return '\n\n'.join(sections) + '\n'
 
-    if len(sys.argv) > 1:
-        target = root / sys.argv[1]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists() and not target.is_file():
-            fatal(f"Not a file: {target}", code=2)
-        target.unlink(missing_ok=True)  # replace symlinks rather than write through them
-        target.write_text(text, encoding="utf-8")
-        info(f"Wrote {target}")
-    else:
+
+def inject(target: Path | None) -> None:
+    cwd, session_id = read_payload()
+    add_session_log(cwd, session_id)
+    if not cwd.is_dir():
+        raise HookError(f'Project root is not a directory: {cwd}')
+    root = cwd.resolve()
+    logger.info('Project root: %s', root)
+
+    text = assemble(root)
+    if target is None:
         sys.stdout.write(text)
+    else:
+        path = root / target
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists() and not path.is_file():
+            raise HookError(f'Not a file: {path}')
+        path.unlink(missing_ok=True)  # replace symlinks rather than write through them
+        path.write_text(text, encoding='utf-8')
+        logger.info('Wrote %s', path)
 
-    info(f"Total contract byte count: {len(text.encode())}")
+    logger.info('Total contract byte count: %d', len(text.encode()))
 
 
-if __name__ == "__main__":
-    main()
+def main() -> int:
+    args = parse_args()
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT, datefmt=LOG_DATE_FORMAT)
+    try:
+        inject(args.target)
+    except HookError as e:
+        logger.error('%s', e)
+        return 1
+    except Exception:
+        # Codex discards hook stderr, so the traceback must reach the session log
+        logger.exception('Unexpected failure')
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
