@@ -1,0 +1,8 @@
+provider_installation {
+  filesystem_mirror {
+    path = "/home/agent/.terraform.d/plugins"
+  }
+  direct {}
+}
+
+plugin_cache_dir = "/home/agent/.terraform.d/plugin-cache"
