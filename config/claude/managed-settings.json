@@ -13,6 +13,11 @@
   "alwaysThinkingEnabled": true,
   "prefersReducedMotion": true,
   "theme": "dark",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "preferredNotifChannel": "notifications_disabled",
   "hooks": {
     "Stop": [
