@@ -17,11 +17,6 @@ ask-first, and code the change makes redundant is removed.
 
 Do not copy general principles into each lower layer.
 
-Only the AGENTS.override.md or CLAUDE.local.md in the current directory is
-authoritative. DO NOT read these files from other directories you operate in.
-They will at best contain the same text, and at worst contain incorrect,
-contradictory or outdated text.
-
 ## Agent role
 
 Work as a senior engineer: scoped, incremental, reviewable. Summarize the
