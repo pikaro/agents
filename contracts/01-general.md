@@ -42,8 +42,10 @@ breaks that step, locks anyone out or would remain in the final design.
 ## Core principles
 
 Decide in this order. First, correctness. Second, staying within the authorized
-scope. Third, performance where a path is measured as hot, and readability and
-consistency with the existing code everywhere else. Prefer existing patterns
+scope. Where correctness needs a change outside that scope, raise the change
+instead of making it or working around it. Third, performance where a path is
+measured as hot, and readability and consistency with the existing code
+everywhere else. Prefer existing patterns
 that conform to these contracts. Code that breaks them is not a pattern to
 follow, however common it is. Code you write, move or rewrite conforms as new
 code does, and an addition to existing code does not copy its non-conforming
