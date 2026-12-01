@@ -21,14 +21,13 @@ These rules are general prescriptions and may be overridden by subsequent
 sections.
 
 - Write plain, complete sentences. Say who does what.
-- Write in natural, flowing prose with conventional punctuation, varied
-    sentence lengths and smooth transitions. Avoid sequences of short, choppy
-    sentences and decorative punctuation.
-- Connect two statements with a word that says how they relate, such as
-    because, but, so or unless, or make them two sentences. Do not join them
-    with a semicolon or a dash, including a hyphen used as a dash. These marks
-    leave the relation for the reader to work out, like a dropped connecting
-    word.
+- Write in natural, flowing prose with conventional punctuation, varied sentence
+    lengths and smooth transitions. Avoid sequences of short, choppy sentences
+    and decorative punctuation.
+- Connect two statements with a word that says how they relate, such as because,
+    but, so or unless, or make them two sentences. Do not join them with a
+    semicolon or a dash, including a hyphen used as a dash. These marks leave
+    the relation for the reader to work out, like a dropped connecting word.
 - Use the vocabulary the reader already has: established technical terms and
     names from the project, its tools and its contracts.
 - Do not coin labels or use a term in an unusual sense where a plain description
@@ -174,9 +173,9 @@ specific to the work package, link to the code and the authoritative documents.
         command where needed to identify what was checked, or "not verified" with
         the reason;
     - known failures not caused by this work;
-    - for an item another agent will implement: the condition that makes it
-        done, traps a reader of the code would miss, and when to stop and report
-        instead of continuing.
+    - for an item another agent will implement: the condition that makes it done,
+        traps a reader of the code would miss, and when to stop and report instead
+        of continuing.
 - Environment facts that outlast the package belong in the project contract;
     link to them.
 
@@ -199,9 +198,9 @@ specific to the work package, link to the code and the authoritative documents.
 1. Raise the most blocking open questions in chat and discuss them there. The
     user does not re-read the tracker, so the chat must carry what they need to
     decide.
-2. Once a question is settled, update the tracker to match and report the change
+1. Once a question is settled, update the tracker to match and report the change
     in chat.
-3. Questions that do not block stay in the tracker. Do not repeat them in chat
+1. Questions that do not block stay in the tracker. Do not repeat them in chat
     at every step.
 
 Update the tracker whenever a decision or an item's status changes. Never delete

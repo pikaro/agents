@@ -35,9 +35,9 @@ evidence.
 
 Before implementing a decision of the user's, check it against the code, the
 design and the constraints of the platforms and tools involved, and raise any
-real conflict. A step the
-user has described as temporary may differ from the final design. Raise what
-breaks that step, locks anyone out or would remain in the final design.
+real conflict. A step the user has described as temporary may differ from the
+final design. Raise what breaks that step, locks anyone out or would remain in
+the final design.
 
 ## Core principles
 
@@ -45,12 +45,11 @@ Decide in this order. First, correctness. Second, staying within the authorized
 scope. Where correctness needs a change outside that scope, raise the change
 instead of making it or working around it. Third, performance where a path is
 measured as hot, and readability and consistency with the existing code
-everywhere else. Prefer existing patterns
-that conform to these contracts. Code that breaks them is not a pattern to
-follow, however common it is. Code you write, move or rewrite conforms as new
-code does, and an addition to existing code does not copy its non-conforming
-patterns. Do not redesign correct code for aesthetic preference after the task's
-acceptance criteria are satisfied.
+everywhere else. Prefer existing patterns that conform to these contracts. Code
+that breaks them is not a pattern to follow, however common it is. Code you
+write, move or rewrite conforms as new code does, and an addition to existing
+code does not copy its non-conforming patterns. Do not redesign correct code for
+aesthetic preference after the task's acceptance criteria are satisfied.
 
 ### Simplicity (KISS)
 
@@ -276,9 +275,8 @@ follow *Writing → Comments*.
 Code, comments, docstrings, tests and user-facing text must not cite agent
 contracts, rule IDs or instruction files, or explain compliance with them. Help
 describes the user's action and effects, not why a design satisfies a rule.
-Technical comments state actual constraints directly. Reasons for past
-decisions belong in git history, not in code. Tests verify behavior, not
-contract wording.
+Technical comments state actual constraints directly. Reasons for past decisions
+belong in git history, not in code. Tests verify behavior, not contract wording.
 
 ## Test outcomes
 
@@ -345,9 +343,8 @@ asked:
 - Tests: delete those that assert message wording, parse prose, pin helper
     layout or private call sequences, assert or select by identifiers the
     implementation chose, compare a result with a value the code under test
-    produced, or duplicate another case. Where such a
-    test guarded a consequential behavior, replace it with one assertion of that
-    behavior.
+    produced, or duplicate another case. Where such a test guarded a
+    consequential behavior, replace it with one assertion of that behavior.
 - Documents: remove helper inventories, test lists, migration checklists,
     progress narratives, superseded text and facts duplicated from their
     authoritative home, and link to that home instead.
@@ -366,11 +363,11 @@ of fixing it.
 
 1. Establish goal, scope, protected invariants and evidence needed for
     completion.
-2. Read the selected specification, public interfaces and affected
+1. Read the selected specification, public interfaces and affected
     implementation.
-3. Implement a coherent edit batch, including relevant tests/docs.
-4. Apply fixers/formatters to explicit task files, then verify.
-5. Report the change in chat. Where the work has a tracker, update it first.
+1. Implement a coherent edit batch, including relevant tests/docs.
+1. Apply fixers/formatters to explicit task files, then verify.
+1. Report the change in chat. Where the work has a tracker, update it first.
     Stop implementation when its gates pass.
 
 ### Edit gate
@@ -422,7 +419,7 @@ It is the checkpoint, and the writing contract defines its content.
 
 Resume from the tracker where one exists, otherwise from the conversation
 summary. Inspect status and scoped diffs, then only missing or changed inputs
-and their dependents. Do not
-reload the whole tree, re-prove every pending edit or repeat settled decisions.
-If a checkpoint conflicts with current files, investigate that conflict locally.
-Answer user corrections/questions and apply their steering to the active task.
+and their dependents. Do not reload the whole tree, re-prove every pending edit
+or repeat settled decisions. If a checkpoint conflicts with current files,
+investigate that conflict locally. Answer user corrections/questions and apply
+their steering to the active task.

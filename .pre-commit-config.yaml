@@ -1,0 +1,74 @@
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+
+default_stages:
+  - pre-commit
+
+repos:
+  - repo: builtin
+    hooks:
+      # autofixers
+      - id: trailing-whitespace
+        exclude: '\.svg$'
+        priority: 1
+        groups: [agent, autofix]
+      - id: end-of-file-fixer
+        exclude: '\.svg$'
+        priority: 1
+        groups: [agent, autofix]
+      - id: mixed-line-ending
+        args:
+          - --fix=lf
+        priority: 1
+        groups: [agent, autofix]
+      - id: pretty-format-json
+        args:
+          - --autofix
+          - --indent=2
+        priority: 1
+        groups: [agent, autofix]
+      # checks
+      - id: check-merge-conflict
+        groups: [agent]
+        priority: 1
+      - id: check-json
+        groups: [agent]
+        priority: 1
+      - id: check-added-large-files
+        groups: [agent]
+        priority: 1
+      - id: check-yaml
+        groups: [agent]
+        priority: 1
+      - id: check-case-conflict
+        groups: [agent]
+        priority: 1
+      - id: check-symlinks
+        groups: [agent]
+        priority: 1
+      - id: check-executables-have-shebangs
+        groups: [agent]
+        priority: 1
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: []
+        priority: 1
+  - repo: https://github.com/hukkin/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        priority: 1
+        groups: [agent, autofix]
+        additional_dependencies:
+          - mdformat-gfm
+          - mdformat-mkdocs
+          - mdformat-frontmatter
+        args:
+          - --extensions=gfm
+          - --extensions=mkdocs
+          - --extensions=frontmatter
+          - --wrap=80

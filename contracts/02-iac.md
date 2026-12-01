@@ -1,7 +1,7 @@
 # IaC contract
 
-Kind contract for infrastructure code. Extends General and is mutually
-exclusive with App. Language contracts give the tool-specific mechanisms.
+Kind contract for infrastructure code. Extends General and is mutually exclusive
+with App. Language contracts give the tool-specific mechanisms.
 
 ## Boundary
 
@@ -35,8 +35,8 @@ no apply, no plan, no state, no provider API, no credentials.
 ## Validation
 
 - Within a module, implement each rule once. A check on a derived value
-    references the intermediate value that resource construction uses instead
-    of computing that value a second time.
+    references the intermediate value that resource construction uses instead of
+    computing that value a second time.
 - Where a later step loses information a check needs, such as deduplicating,
     merging or projecting keys, check the value before that step. This never
     justifies loosening an input's declared type.

@@ -50,10 +50,11 @@ aesthetic preference alone does not justify another model or API redesign.
 - `Any` is a defect except at a genuine boundary, such as deserialized external
     input or a third-party API with no stubs. Narrow it at that boundary and
     never propagate it inward.
-- Suppression syntax is `# type: ignore[rule-code]` and `# noqa: RULE`, each with
-    a comment stating why. Limits are in *General → Toolchain conformance*.
+- Suppression syntax is `# type: ignore[rule-code]` and `# noqa: RULE`, each
+    with a comment stating why. Limits are in *General → Toolchain conformance*.
 - Use generics where they remove a cast, and `@overload` where the return type
-    depends on the argument types. A caller must never need `cast` to use your API.
+    depends on the argument types. A caller must never need `cast` to use your
+    API.
 - Where a dependency needs an interface, write a `Protocol`, not an abstract
     base class. *Composition and dependency injection* decides whether it needs
     one.
@@ -64,9 +65,10 @@ aesthetic preference alone does not justify another model or API redesign.
 
 - Group parameters in a model when they form a coherent domain concept or share
     invariants. Argument count alone does not justify a model.
+
 - Anchor the calling convention: `/` for positional-only, `*` for keyword-only.
-    Every boolean, every optional tuning value, and anything unidentifiable at the
-    call site is keyword-only.
+    Every boolean, every optional tuning value, and anything unidentifiable at
+    the call site is keyword-only.
 
     ```python
     def render(frame: Frame, /, *, gain: float = 1.0, dither: bool = False) -> Image: ...
@@ -74,10 +76,12 @@ aesthetic preference alone does not justify another model or API redesign.
 
 - Never a mutable default, and never a mutable module-level default callers can
     reach.
+
 - A leading underscore marks a private name. Everything else in a module is its
     public surface. Define `__all__` only in a module that re-exports names.
-- Raise a domain exception derived from one project base exception. Never raise or
-    catch bare `Exception`. Never swallow an exception without logging it.
+
+- Raise a domain exception derived from one project base exception. Never raise
+    or catch bare `Exception`. Never swallow an exception without logging it.
 
 ## Async
 
@@ -85,11 +89,11 @@ aesthetic preference alone does not justify another model or API redesign.
     independent network calls, queue consumers, anything awaiting remote
     operations.
 - Sync where async buys no measurable throughput: CLIs, single-shot scripts,
-    CPU-bound work, and code whose I/O is one call deep. Async complexity must be
-    paid for in throughput.
+    CPU-bound work, and code whose I/O is one call deep. Async complexity must
+    be paid for in throughput.
 - A module is async or sync, not both. Do not offer both forms of the same
-    operation. Cross the boundary at one explicit place, such as
-    `asyncio.run` or `asyncio.to_thread`.
+    operation. Cross the boundary at one explicit place, such as `asyncio.run`
+    or `asyncio.to_thread`.
 - Never call blocking code from an async function without `to_thread`.
 
 ## Complexity
@@ -108,18 +112,18 @@ aesthetic preference alone does not justify another model or API redesign.
 - Do not import mechanisms from other languages. Stack-versus-heap, copy elision
     and allocation counting have no Python analogue.
 - Where a path is measured as hot: one pass instead of intermediate lists
-    (generators, `itertools`), attribute and global lookups hoisted out of loops,
-    one library-level call instead of a Python loop around it, batched I/O and
-    network round-trips, `__slots__` or a frozen model for objects created in bulk,
-    `functools.cache` where the input space is bounded.
+    (generators, `itertools`), attribute and global lookups hoisted out of
+    loops, one library-level call instead of a Python loop around it, batched
+    I/O and network round-trips, `__slots__` or a frozen model for objects
+    created in bulk, `functools.cache` where the input space is bounded.
 - Measure before and after, and state the numbers. An unmeasured optimization is
     speculative behavior (see *General → Never*).
 
 ### Assumed scale
 
-- Design for the count the domain actually produces, and justify the count before
-    designing for it. A function over S3 objects will see thousands, but a
-    function over Terraform environments will not.
+- Design for the count the domain actually produces, and justify the count
+    before designing for it. A function over S3 objects will see thousands, but
+    a function over Terraform environments will not.
 - Judge scale by the total wait, which is the number of items times the cost of
     each, not by the number of items alone. Independent subprocess or network
     calls across tens of items, where a person waits for the result, may run in
@@ -134,11 +138,12 @@ aesthetic preference alone does not justify another model or API redesign.
     it. Use constructor parameters for collaborators an object retains.
     `Protocol`s describe meaningful substitution or I/O boundaries. Ordinary
     public function calls need no injected object or protocol. A protocol needs
-    a boundary the project contract names, or two production implementations.
-    An implementation the owner has committed to counts as one of them. A test
-    fake is not an implementation.
+    a boundary the project contract names, or two production implementations. An
+    implementation the owner has committed to counts as one of them. A test fake
+    is not an implementation.
 - No service locator, no global registry, no import-time singleton, no
-    framework-magic injection unless an applicable framework contract specifies it.
+    framework-magic injection unless an applicable framework contract specifies
+    it.
 - Free functions for stateless operations, including those taking explicit
     collaborators. Classes own state or collaborator lifetimes. Never use them
     as namespaces for functions.
@@ -150,14 +155,14 @@ aesthetic preference alone does not justify another model or API redesign.
 
 - A model represents a domain fact or a payload that crosses a boundary. Do not
     add a request, plan or result model for each layer a value passes through.
-- Data models, including internal ones, use Pydantic v2 `BaseModel`, defaulting to
-    `model_config = ConfigDict(frozen=True, extra="forbid")`. Relax deliberately,
-    with a reason.
+- Data models, including internal ones, use Pydantic v2 `BaseModel`, defaulting
+    to `model_config = ConfigDict(frozen=True, extra="forbid")`. Relax
+    deliberately, with a reason.
 - Validate at the boundary, then trust the model inward. Do not re-validate
     modeled data, and do not pass raw `dict`s past the boundary.
 - Settings → `pydantic-settings` `BaseSettings`. This is the concrete form of
-    *General → Configuration visibility*: a typed settings class keeps the active
-    configuration visible to pyright and the IDE, where scattered
+    *General → Configuration visibility*: a typed settings class keeps the
+    active configuration visible to pyright and the IDE, where scattered
     `os.environ.get(...)` does not.
 - Never read `os.environ` outside a settings class. Never branch imports on an
     environment variable.
@@ -175,12 +180,16 @@ aesthetic preference alone does not justify another model or API redesign.
     logger.info("frame_dropped", extra={"node": node_id, "seq": seq, "reason": reason})
     ```
 
-- Never an f-string, `%`, or `.format()` in a log call. Enforced by `ruff` (`G`).
+- Never an f-string, `%`, or `.format()` in a log call. Enforced by `ruff`
+    (`G`).
+
 - One module-level `logger = logging.getLogger(__name__)`, unless an applicable
-    domain contract specifies a different logger. No `print` outside a CLI's
-    own output.
+    domain contract specifies a different logger. No `print` outside a CLI's own
+    output.
+
 - A CLI's messages to its user are output, not logs. They go through the CLI's
     own output code and are not JSON.
+
 - Log at the boundary where the outcome is known. Do not log and re-raise at
     every level.
 
@@ -190,21 +199,21 @@ aesthetic preference alone does not justify another model or API redesign.
 
 - Work inside the project virtualenv. **Never install globally.**
 - Use the existing project virtualenv through `uv run` or its explicit
-    executable. Shell activation is not required. Prefer `uv run --no-sync`
-    when verifying an already provisioned environment. Do not create a second
+    executable. Shell activation is not required. Prefer `uv run --no-sync` when
+    verifying an already provisioned environment. Do not create a second
     environment or fall back to global packages. Report an actually missing
     environment/dependency.
-- A virtualenv belongs to the machine that created it. Where the working tree
-    is shared with another machine, such as a host mounted into a sandbox, do
-    not run, sync or install into an environment that machine created. Create
-    your own outside the working tree from the project's lockfile, with
+- A virtualenv belongs to the machine that created it. Where the working tree is
+    shared with another machine, such as a host mounted into a sandbox, do not
+    run, sync or install into an environment that machine created. Create your
+    own outside the working tree from the project's lockfile, with
     `UV_PROJECT_ENVIRONMENT` pointing at it, and treat it as the project
     virtualenv for the rules here. This is the only reason to create a second
     environment.
 - With no virtualenv, use only what the active interpreter already provides.
     Adding a dependency in that state is a blocking assumption.
-- `uv` manages the environment and the lockfile: `uv sync` to install, `uv run` to
-    execute. `pyproject.toml` is the single source of project and tool
+- `uv` manages the environment and the lockfile: `uv sync` to install, `uv run`
+    to execute. `pyproject.toml` is the single source of project and tool
     configuration, with no `setup.py` and no `requirements.txt`.
 - Project settings and exact installed versions remain authoritative.
 
@@ -218,16 +227,16 @@ Preference order, applied as a guideline rather than a checklist:
 
 1. **Modern and narrowly scoped:** debt-free, high-performance, fully typed, a
     clean expressive API, low mental load.
-2. **Classic and established:** industry standard, boring engineering, some tech
+1. **Classic and established:** industry standard, boring engineering, some tech
     debt acceptable.
-3. **Little-known but well-engineered:** clean, current, well-maintained.
+1. **Little-known but well-engineered:** clean, current, well-maintained.
 
 - Below roughly 100 stars, ask before adding.
 - Do not add a library that is unmaintained, untyped with no stubs available, or
     that pulls a large transitive tree for a small feature.
-- Adding a dependency remains ask-first per *General → Ask first* where it enters
-    the project's declared dependencies. A dev-only or test-only tool that follows
-    the preference order above does not need a separate ask.
+- Adding a dependency remains ask-first per *General → Ask first* where it
+    enters the project's declared dependencies. A dev-only or test-only tool
+    that follows the preference order above does not need a separate ask.
 
 ## Imports
 
@@ -236,8 +245,8 @@ Preference order, applied as a guideline rather than a checklist:
 - Absolute imports within the project. No wildcard imports. No conditional or
     function-local import except to break a genuine cycle or defer a heavy
     optional dependency, with a comment saying which.
-- Every third-party name used is a declared dependency. Never rely on a transitive
-    one.
+- Every third-party name used is a declared dependency. Never rely on a
+    transitive one.
 
 ## Project layout
 
@@ -245,10 +254,10 @@ Preference order, applied as a guideline rather than a checklist:
     Split it into a package of modules when it has several responsibilities.
     Callers import a name from the module that defines it.
 - Do not add a re-exporting `__init__.py`, a private subpackage or a separate
-    module of interface types by default. Add one only where it breaks an
-    import cycle, keeps an optional heavy dependency out of the import path, or
-    the package is published to consumers outside the repository. State the
-    reason in the summary.
+    module of interface types by default. Add one only where it breaks an import
+    cycle, keeps an optional heavy dependency out of the import path, or the
+    package is published to consumers outside the repository. State the reason
+    in the summary.
 - Optional, pluggable parts live in separate modules or subpackages and are not
     imported by the component's `__init__.py`.
 - A leading underscore marks a module or package as private to its component.

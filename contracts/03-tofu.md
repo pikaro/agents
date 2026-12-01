@@ -223,8 +223,8 @@ it adds value.
     it whole and one flat output mirrors each top-level field. No output
     computes a value of its own.
 - `local.computed_output_context` mirrors the subset whose values are known
-    without creating the resources, such as constructed ARNs, URLs and names.
-    It is published as `output "computed_context"` and gets no flat outputs.
+    without creating the resources, such as constructed ARNs, URLs and names. It
+    is published as `output "computed_context"` and gets no flat outputs.
 - The computed context exists to break a dependency edge, such as naming an ARN
     in a policy before the resource exists. Compute and expose such values if
     they can be precomputed, otherwise they must be absent from the computed

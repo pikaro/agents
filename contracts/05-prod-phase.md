@@ -12,9 +12,9 @@ ______________________________________________________________________
 
 - A breaking change to a public API, on-wire format, schema, persisted format or
     file layout is a blocking assumption. Ask, and name the affected consumers.
-- Compatibility is required for anything a separately deployed or externally held
-    consumer can observe. Internal-only code with all call sites in the repository
-    may change freely, subject to *General → Ask first* on scope.
+- Compatibility is required for anything a separately deployed or externally
+    held consumer can observe. Internal-only code with all call sites in the
+    repository may change freely, subject to *General → Ask first* on scope.
 
 ## Evolution rules
 

@@ -6,7 +6,7 @@ Use aws-lambda-powertools:
 
 - Logger with @logger.inject_lambda_context.
 - Tracer with @tracer.capture_lambda_handler and capture_method on operations
-  worth tracing. Tracing instrumentation is required.
+    worth tracing. Tracing instrumentation is required.
 - Metrics for outcomes operators alarm on.
 - Powertools parser/event-source models instead of untyped event indexing.
 - Powertools idempotency for handlers that are not naturally idempotent.

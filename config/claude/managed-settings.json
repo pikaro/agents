@@ -1,8 +1,46 @@
 {
-  "statusLine": {
-    "type": "command",
-    "command": "bash \"/etc/claude-code/prompt.sh\""
+  "alwaysThinkingEnabled": true,
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   },
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "command": "printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'",
+            "type": "command"
+          }
+        ],
+        "matcher": "permission_prompt|elicitation_dialog"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'",
+            "type": "command"
+          }
+        ],
+        "matcher": "AskUserQuestion"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "preferredNotifChannel": "notifications_disabled",
+  "prefersReducedMotion": true,
   "spinnerTipsEnabled": false,
   "spinnerVerbs": {
     "mode": "replace",
@@ -10,47 +48,9 @@
       "Thinking"
     ]
   },
-  "alwaysThinkingEnabled": true,
-  "prefersReducedMotion": true,
-  "theme": "dark",
-  "attribution": {
-    "commit": "",
-    "pr": "",
-    "sessionUrl": false
+  "statusLine": {
+    "command": "bash \"/etc/claude-code/prompt.sh\"",
+    "type": "command"
   },
-  "preferredNotifChannel": "notifications_disabled",
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'"
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "permission_prompt|elicitation_dialog",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "printf '%s\\n' '{\"terminalSequence\":\"\\u0007\"}'"
-          }
-        ]
-      }
-    ]
-  }
+  "theme": "dark"
 }

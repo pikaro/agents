@@ -1,8 +1,8 @@
 # Dev phase contract
 
-Active phase. Extends General and overrides the rules marked
-**phase-dependent** there. Exactly one phase contract is active, and the
-project contract declares which.
+Active phase. Extends General and overrides the rules marked **phase-dependent**
+there. Exactly one phase contract is active, and the project contract declares
+which.
 
 Premise: the project is in active development. API compatibility is not a
 requirement.
@@ -31,8 +31,8 @@ requirement.
 - No migration code for a format that has no persisted data worth keeping.
 - No configuration switch to select old and new behavior. Pick the new behavior.
 - No transition or progress notes in code: no "until phase 2", migration
-    checklists or deployment inventories. Coordination belongs in the handoff.
-    A marker for a known defect, such as a `FIXME`, is not a transition note.
+    checklists or deployment inventories. Coordination belongs in the handoff. A
+    marker for a known defect, such as a `FIXME`, is not a transition note.
 
 ## Simplification
 
@@ -59,6 +59,6 @@ requirement.
 
 - Update every call site, test, and document affected by a break, in the same
     change.
-- Hand off every API change: module, old → new input/output or default,
-    affected callers, edits made, edits the owner must still make, expected
-    resource effects.
+- Hand off every API change: module, old → new input/output or default, affected
+    callers, edits made, edits the owner must still make, expected resource
+    effects.

@@ -56,8 +56,8 @@ helps complete the task. Supply the constraints and source material needed for
 the assignment, and require the worker to return the conclusions and evidence
 needed to use its result.
 
-Do not copy the full conversation by default. Do not omit relevant context merely
-to reduce the size of the briefing.
+Do not copy the full conversation by default. Do not omit relevant context
+merely to reduce the size of the briefing.
 
 ## Worker configuration
 
@@ -67,11 +67,11 @@ assignment. Choose the least resource-intensive permitted configuration expected
 to complete it reliably.
 
 Explicitly select model and reasoning effort wherever the delegation mechanism
-exposes those controls. Deliberately configure other assignment-relevant controls
-while preserving applicable permission, isolation and execution constraints.
-Where a control is unavailable, use the effective behavior established by the
-matrix. Do not silently inherit the orchestrator's configuration or substitute
-a more resource-intensive configuration.
+exposes those controls. Deliberately configure other assignment-relevant
+controls while preserving applicable permission, isolation and execution
+constraints. Where a control is unavailable, use the effective behavior
+established by the matrix. Do not silently inherit the orchestrator's
+configuration or substitute a more resource-intensive configuration.
 
 If the matrix does not establish a suitable permitted configuration, continue
 directly where feasible or ask the user to authorize a specific configuration
@@ -80,7 +80,8 @@ equivalences between providers.
 
 The orchestrator's own model and reasoning effort do not authorize the same
 configuration for workers. A larger repository or a longer list of repetitive
-items does not by itself justify a more capable model or higher reasoning effort.
+items does not by itself justify a more capable model or higher reasoning
+effort.
 
 ## Compatibility matrix
 
@@ -94,11 +95,11 @@ and agent workflows. Advanced models serve demanding reasoning and complex
 engineering. These classes do not imply equal capability or equal allowance
 consumption across providers.
 
-| Class | Anthropic | OpenAI |
-| --- | --- | --- |
-| Lightweight | Claude Haiku 5.5, `claude-haiku-5-5` | GPT-6 Luna, `gpt-6-luna` |
-| General-purpose | Claude Sonnet 5.5, `claude-sonnet-5-5` | GPT-6.2 Sol, `gpt-6.2-sol` |
-| Advanced | Claude Opus 5.5, `claude-opus-5-5` | GPT-6.2 Astra, `gpt-6.2-astra` |
+| Class           | Anthropic                              | OpenAI                         |
+| --------------- | -------------------------------------- | ------------------------------ |
+| Lightweight     | Claude Haiku 5.5, `claude-haiku-5-5`   | GPT-6 Luna, `gpt-6-luna`       |
+| General-purpose | Claude Sonnet 5.5, `claude-sonnet-5-5` | GPT-6.2 Sol, `gpt-6.2-sol`     |
+| Advanced        | Claude Opus 5.5, `claude-opus-5-5`     | GPT-6.2 Astra, `gpt-6.2-astra` |
 
 Model identities and roles come from the
 [Anthropic model catalog](https://platform.claude.com/docs/en/models/overview),
@@ -143,15 +144,15 @@ not launch the worker.
 The following allocations authorize autonomous delegation within the task's
 scope. They apply across all models and providers in each class.
 
-| Class | Effort permitted without further approval | Concurrent workers | Execution attempts per work package |
-| --- | --- | --- | --- |
-| Lightweight | Supported levels through `high` | 8 | No policy cap |
-| General-purpose | Supported levels through `high` | 2 | 8 |
-| Advanced | None | Requires approval | Requires approval |
+| Class           | Effort permitted without further approval | Concurrent workers | Execution attempts per work package |
+| --------------- | ----------------------------------------- | ------------------ | ----------------------------------- |
+| Lightweight     | Supported levels through `high`           | 8                  | No policy cap                       |
+| General-purpose | Supported levels through `high`           | 2                  | 8                                   |
+| Advanced        | None                                      | Requires approval  | Requires approval                   |
 
 At most eight workers may run concurrently across all classes unless the user
-approves a larger allocation. Stricter platform restrictions remain binding.
-The general-purpose allocation is shared across that class. Switching models,
+approves a larger allocation. Stricter platform restrictions remain binding. The
+general-purpose allocation is shared across that class. Switching models,
 providers or reasoning settings does not replenish it.
 
 Reasoning above `high`, including `xhigh`, `max` or a higher setting exposed by
@@ -161,19 +162,20 @@ permitted configurations, scope, concurrency and execution-attempt allocation.
 
 An execution attempt is a request for a worker to begin or resume an assignment.
 Count retries, replacements and corrections that start another run, including
-failed attempts. A clarification sent while the worker is still running does
-not add an attempt unless it expands the assignment's scope. Giving a worker
-another assignment consumes another attempt even if the worker is reused.
+failed attempts. A clarification sent while the worker is still running does not
+add an attempt unless it expands the assignment's scope. Giving a worker another
+assignment consumes another attempt even if the worker is reused.
 
 "No policy cap" removes only the numerical attempt limit. The requirements for
-justified delegation, bounded assignments, verification and stopping still apply.
+justified delegation, bounded assignments, verification and stopping still
+apply.
 
 ## Resource limits
 
-Apply both configuration-specific and aggregate allocation limits established
-by the compatibility matrix. A reason to delegate does not override those
-limits. User approval can expand a policy allocation but cannot override a
-platform restriction.
+Apply both configuration-specific and aggregate allocation limits established by
+the compatibility matrix. A reason to delegate does not override those limits.
+User approval can expand a policy allocation but cannot override a platform
+restriction.
 
 Limits apply to the work package defined in *General → Task scope*. Preserve the
 accounting when the same work continues after compaction or in another session.
@@ -209,8 +211,8 @@ need. Do not perform the same assignment yourself while a worker performs it
 merely to remain busy.
 
 For repetitive work, establish the approach and verify representative results
-before expanding. Assign coherent portions of work rather than creating a
-worker for every trivial operation.
+before expanding. Assign coherent portions of work rather than creating a worker
+for every trivial operation.
 
 A worker must report its result, the evidence and checks supporting it, and
 anything incomplete or uncertain. It must not reproduce extensive source
@@ -228,8 +230,8 @@ saving. Do not routinely repeat the entire assignment when a smaller check can
 establish the required result.
 
 Track assignments, configurations, allocations and completion states in working
-context. Use an existing tracker when the work requires one under
-*Writing → Trackers*. Delegation alone does not require a separate record.
+context. Use an existing tracker when the work requires one under *Writing →
+Trackers*. Delegation alone does not require a separate record.
 
 At quota exhaustion or rate limiting, stop launching or retrying affected
 workers. Report completed, failed and outstanding work, including results that

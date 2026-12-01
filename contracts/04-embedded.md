@@ -12,10 +12,10 @@ ______________________________________________________________________
 
 ## Default criticality
 
-- On device, code is latency-sensitive by default. The real-time output loop, the
-    network path, and everything they call are hot paths.
-- Non-critical on device means startup, configuration, one-shot command handling,
-    and diagnostics. Everything else is hot until shown otherwise.
+- On device, code is latency-sensitive by default. The real-time output loop,
+    the network path, and everything they call are hot paths.
+- Non-critical on device means startup, configuration, one-shot command
+    handling, and diagnostics. Everything else is hot until shown otherwise.
 - This inverts *App → Performance*: here, added overhead needs justification,
     not optimization.
 
@@ -69,8 +69,8 @@ ______________________________________________________________________
 - Never in an ISR: allocation, logging, blocking, locking a mutex, floating
     point where the platform disallows it, or any call whose implementation you
     have not read.
-- Mark ISR-callable functions with the platform's required attribute and state it
-    in the doc comment. Every caller inherits these restrictions.
+- Mark ISR-callable functions with the platform's required attribute and state
+    it in the doc comment. Every caller inherits these restrictions.
 
 ______________________________________________________________________
 
@@ -78,8 +78,8 @@ ______________________________________________________________________
 
 - Every piece of shared mutable state has one documented owner: which task or
     core may write it, and which may read it. State it at the declaration.
-- State shared between an ISR and a task, or across cores, is accessed through an
-    atomic or a platform primitive. `volatile` is not synchronization.
+- State shared between an ISR and a task, or across cores, is accessed through
+    an atomic or a platform primitive. `volatile` is not synchronization.
 - Never hold a lock across a blocking call, an I/O operation, or an unbounded
     loop.
 - Core pinning and task priority carry a reason in a comment. Changing an
@@ -103,11 +103,12 @@ ______________________________________________________________________
 ## Startup and identity
 
 - Avoid non-trivial static initialization. A static object whose constructor
-    touches hardware, allocates, or depends on another translation unit creates an
-    initialization-order dependency. Initialize explicitly from the entry point.
-- Node identity and platform/HAL selection are the exception to
-    *C++ → Configuration visibility*: where the same code is compiled for
-    different hardware roles, the role is selected by a build-level flag.
+    touches hardware, allocates, or depends on another translation unit creates
+    an initialization-order dependency. Initialize explicitly from the entry
+    point.
+- Node identity and platform/HAL selection are the exception to *C++ →
+    Configuration visibility*: where the same code is compiled for different
+    hardware roles, the role is selected by a build-level flag.
 - Keep that selector narrow. Use the flag once, to pick a `constexpr`
     configuration object or a HAL type. All downstream code reads the
     `constexpr` value rather than testing the flag again.
@@ -134,12 +135,12 @@ ______________________________________________________________________
 
 ## Persistent storage
 
-- Flash and NVS have limited write endurance. Never write persistent storage from
-    a loop, a per-frame path, or a per-message path.
+- Flash and NVS have limited write endurance. Never write persistent storage
+    from a loop, a per-frame path, or a per-message path.
 - Persist on an explicit event, such as a configuration change, shutdown or
     operator command, and coalesce repeated changes.
-- A write interruptible by a reset must leave the stored state readable. State in
-    a comment how that is guaranteed.
+- A write interruptible by a reset must leave the stored state readable. State
+    in a comment how that is guaranteed.
 
 ______________________________________________________________________
 
@@ -153,7 +154,8 @@ ______________________________________________________________________
     entirely. Many project macros already do this, but custom statements need
     their own gate.
 - Instrumentation that survives the session is documented and gated.
-    Instrumentation that does not is removed before finishing, not left disabled.
+    Instrumentation that does not is removed before finishing, not left
+    disabled.
 - Never log inside an ISR. Never format a log message in the output loop.
 
 ______________________________________________________________________
