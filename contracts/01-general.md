@@ -363,11 +363,11 @@ of fixing it.
 
 1. Establish goal, scope, protected invariants and evidence needed for
     completion.
-1. Read the selected specification, public interfaces and affected
+2. Read the selected specification, public interfaces and affected
     implementation.
-1. Implement a coherent edit batch, including relevant tests/docs.
-1. Apply fixers/formatters to explicit task files, then verify.
-1. Report the change in chat. Where the work has a tracker, update it first.
+3. Implement a coherent edit batch, including relevant tests/docs.
+4. Apply fixers/formatters to explicit task files, then verify.
+5. Report the change in chat. Where the work has a tracker, update it first.
     Stop implementation when its gates pass.
 
 ### Edit gate

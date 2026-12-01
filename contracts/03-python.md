@@ -227,9 +227,9 @@ Preference order, applied as a guideline rather than a checklist:
 
 1. **Modern and narrowly scoped:** debt-free, high-performance, fully typed, a
     clean expressive API, low mental load.
-1. **Classic and established:** industry standard, boring engineering, some tech
+2. **Classic and established:** industry standard, boring engineering, some tech
     debt acceptable.
-1. **Little-known but well-engineered:** clean, current, well-maintained.
+3. **Little-known but well-engineered:** clean, current, well-maintained.
 
 - Below roughly 100 stars, ask before adding.
 - Do not add a library that is unmaintained, untyped with no stubs available, or

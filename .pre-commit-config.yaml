@@ -72,3 +72,4 @@ repos:
           - --extensions=mkdocs
           - --extensions=frontmatter
           - --wrap=80
+          - --number

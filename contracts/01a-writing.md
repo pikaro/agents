@@ -198,9 +198,9 @@ specific to the work package, link to the code and the authoritative documents.
 1. Raise the most blocking open questions in chat and discuss them there. The
     user does not re-read the tracker, so the chat must carry what they need to
     decide.
-1. Once a question is settled, update the tracker to match and report the change
+2. Once a question is settled, update the tracker to match and report the change
     in chat.
-1. Questions that do not block stay in the tracker. Do not repeat them in chat
+3. Questions that do not block stay in the tracker. Do not repeat them in chat
     at every step.
 
 Update the tracker whenever a decision or an item's status changes. Never delete
