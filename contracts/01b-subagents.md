@@ -142,7 +142,8 @@ not launch the worker.
 ### Autonomous allocations
 
 The following allocations authorize autonomous delegation within the task's
-scope. They apply across all models and providers in each class.
+scope. They apply across all models and providers in each class, unless the user
+specifies different limits or explicitly allows disregarding them.
 
 | Class           | Effort permitted without further approval | Concurrent workers | Execution attempts per work package |
 | --------------- | ----------------------------------------- | ------------------ | ----------------------------------- |
@@ -159,6 +160,20 @@ Reasoning above `high`, including `xhigh`, `max` or a higher setting exposed by
 the platform, requires explicit approval for every class. Advanced models
 require approval at every reasoning level. An approval must identify the
 permitted configurations, scope, concurrency and execution-attempt allocation.
+
+Choose the class for a set of similar assignments by the complexity of the work,
+not by the number of assignments or by what the limits still allow. Small,
+simple assignments go to Lightweight workers, assignments of average complexity
+to General-purpose workers, and complex ones to Advanced workers, which need
+approval. Mix classes or reasoning efforts only where the assignments differ in
+complexity. Splitting 20 similar module analyses between 2 General-purpose and 6
+Lightweight workers to stay within the concurrency limit is not allowed.
+
+When the limits prevent the task, or would cost scope, quality or token
+efficiency, as when many repositories need analysis, do not work within them.
+Raise it with the user before launching workers and propose the configurations,
+concurrency and attempts the task needs, so the user can approve them in one
+answer.
 
 An execution attempt is a request for a worker to begin or resume an assignment.
 Count retries, replacements and corrections that start another run, including
