@@ -27,6 +27,13 @@ repositories and the deployment roots that use them.
     `source_policy_documents`, but a hand-built string does neither. This covers
     IAM policy documents only. An ECR lifecycle policy and other JSON-shaped
     arguments stay strings.
+- When working on Landing Zone modules, maintain the module metadata in
+    `.lz-manifest.yml`. The descriptions should be a single sentence. The
+    services list must use names available in the AWS architecture icon pack.
+    `uses` describes only non-obvious relationships that convey meaningful
+    information. Its `label` must be three words or less; if the label is
+    generic like "needs", omit it. Omit the description for obvious
+    relationships as well.
 
 ## Symbols
 
