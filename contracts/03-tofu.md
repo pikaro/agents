@@ -293,3 +293,26 @@ it adds value.
 - *General → Conformance cleanup* also covers descriptions that restate type
     properties or do not mirror the type's fields, and input declarations the
     change touches that sit outside `variables*.tf`.
+
+## Style
+
+- If a list contains only one primitive item and will likely never be extended,
+    keep it on one line: `["foo"]`. If it contains multiple items or may grow,
+    use one line per item, and use a trailing comma on the list.
+- If the item contained in a list is complex, judge by visual complexity - deep
+    nesting or multiple subitems would need to be broken over multiple lines,
+    but `[ { name = "foo" } ]` is easily legible, as is the following block:
+
+```hcl
+[
+    { name = "foo" },
+    { name = "bar" },
+    { name = "baz" },
+]
+```
+
+- For maps, the same rules apply, but without a trailing comma.
+- If a list item or resource block takes up over 10 lines on screen, or if it
+    needs to carry a comment, leave a blank line between blocks.
+- If multiple short blocks follow in succession, group them by leaving blank
+    lines between conceptually different blocks.
