@@ -25,12 +25,13 @@ class GatewayError(RuntimeError):
 class Gateway:
     """One MCP session with the gateway, safe to use from several threads."""
 
-    def __init__(self, url: str | None = None, workers: int = 16) -> None:
+    def __init__(self, url: str | None = None, workers: int = 16, *, client_name: str = "agents") -> None:
         resolved = url or os.environ.get("MCP_GATEWAY_URL")
         if not resolved:
             raise GatewayError("MCP_GATEWAY_URL is not set and no URL was given")
         self._url = resolved
         self._workers = workers
+        self._client_name = client_name
         self._session: str | None = None
         self._ids = itertools.count(1)
         self._ids_lock = threading.Lock()
@@ -39,7 +40,7 @@ class Gateway:
         _, headers = self._post({"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {
             "protocolVersion": _PROTOCOL_VERSION,
             "capabilities": {},
-            "clientInfo": {"name": "openproject-planning", "version": "1"},
+            "clientInfo": {"name": self._client_name, "version": "1"},
         }})
         self._session = headers.get("Mcp-Session-Id")
         if not self._session:
@@ -66,11 +67,7 @@ class Gateway:
         text = "\n".join(_content_text(part) for part in result.get("content", []))
         if result.get("isError"):
             raise GatewayError(f"{tool}: {text}")
-        parsed = json.loads(text)
-        # the OpenProject server reports refused requests, such as a failed validation, as a normal result
-        if isinstance(parsed, dict) and parsed.keys() == {"error"}:
-            raise GatewayError(f"{tool}: {parsed['error']}")
-        return parsed
+        return json.loads(text)
 
     def map(self, tool: str, argument_sets: Iterable[dict[str, Any]]) -> list[Any]:
         """Call one tool once per argument set, in parallel, keeping the order."""

@@ -1,0 +1,28 @@
+# instance, for links
+url = "https://proj.d-reis.com"
+# project whose versions are the milestones, which has no default
+# milestone_project = 68
+# projects whose items feed those milestones
+# supporting_projects = [69]
+# types whose remaining work is counted
+work_types = ["Task", "Bug", "Input"]
+# types whose version is derived from their contents
+summary_types = ["Epic"]
+# types of decisions and deliveries that work waits for
+input_types = ["Input"]
+# types of the deficits that deficits.py counts per milestone
+deficit_types = ["User story"]
+# open statuses that mean the item is not planned
+inactive_statuses = ["On hold"]
+# labels that mean the specification must be clarified before work starts
+unclear_labels = ["unclear"]
+# custom field that names an item, which shows as #id without it
+ref_field = "Ref"
+# custom fields that details.py shows
+detail_fields = ["Breaking", "Decision"]
+# display names of the user's accounts, whose decisions are the user's own
+user_names = ["David Reis"]
+# working hours per working day, across everyone doing the counted work
+hours_per_day = 8
+# copy of the non-working days in OpenProject, which has no MCP tool for its calendar
+# non_working_days = [2026-12-24, 2026-12-25]

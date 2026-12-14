@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""SessionStart hook that injects an index of the project's agent memories.
+
+The agent launcher writes the titles of the project's memo spaces, one per
+line, to the file named by AGENTS_MEMOS. Top-level memos tagged #agent-memory
+in those spaces are listed by name and snippet as SessionStart context. The hook
+does nothing when AGENTS_MEMOS is unset or the file is empty. A failure is
+reported to the user and to the agent, and never blocks the session.
+"""
+
+import json
+import os
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from gateway import Gateway, GatewayError  # the launcher puts agents/lib on PYTHONPATH
+
+MEMORY_TAG = 'agent-memory'
+PAGE_SIZE = 1000
+
+INSTRUCTIONS = f"""\
+# Agent memories
+
+This is an index of the memos tagged #{MEMORY_TAG} in the memo spaces of this
+project. Each entry shows the memo name, its last update and a snippet.
+
+- Read a memo with memo_get_memo before relying on it.
+- Search with memo_list_memos and a CEL filter such as
+  `"{MEMORY_TAG}" in tags && content.contains("keyword")`.
+- Write a memory with memo_create_memo in the space it belongs to, with
+  visibility SPACE and the tag #{MEMORY_TAG} in its content. Update an existing
+  memo instead of creating a duplicate.
+"""
+
+
+class MemoIndexError(Exception):
+    """The memo spaces of the project cannot be indexed."""
+
+
+@dataclass(frozen=True)
+class IndexedMemo:
+    name: str
+    updated: str
+    snippet: str
+
+
+@dataclass(frozen=True)
+class SpaceIndex:
+    title: str
+    memos: Sequence[IndexedMemo]
+
+
+def read_space_titles(path: Path) -> list[str]:
+    try:
+        lines = path.read_text(encoding='utf-8').splitlines()
+    except OSError as e:
+        raise MemoIndexError(f'Cannot read {path}: {e}') from e
+    return [line.strip() for line in lines if line.strip()]
+
+
+def list_all(
+    gateway: Gateway, tool: str, key: str, arguments: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Return the items under key from every page of a list tool."""
+    items: list[dict[str, Any]] = []
+    token = ''
+    while True:
+        page = gateway.call(tool, {**arguments, 'pageToken': token} if token else arguments)
+        items += page[key]
+        token = page.get('nextPageToken', '')
+        if not token:
+            return items
+
+
+def resolve_spaces(gateway: Gateway, titles: Sequence[str]) -> dict[str, str]:
+    """Map each title to the resource name of the space with that title."""
+    names_by_title: dict[str, list[str]] = {}
+    for space in list_all(gateway, 'space_list_spaces', 'spaces', {}):
+        names_by_title.setdefault(space['title'], []).append(space['name'])
+    resolved: dict[str, str] = {}
+    for title in titles:
+        names = names_by_title.get(title, [])
+        if not names:
+            raise MemoIndexError(
+                f'Memo space {title!r} not found among the spaces this account is a member of'
+            )
+        if len(names) > 1:
+            raise MemoIndexError(f'Memo space title {title!r} is ambiguous: {", ".join(names)}')
+        resolved[title] = names[0]
+    return resolved
+
+
+def index_space(gateway: Gateway, title: str, space_name: str) -> SpaceIndex:
+    memos = list_all(
+        gateway,
+        'memo_list_memos',
+        'memos',
+        {
+            'filter': f'space == "{space_name}" && "{MEMORY_TAG}" in tags && parent == null',
+            'orderBy': 'pinned desc, update_time desc',
+            'pageSize': PAGE_SIZE,
+        },
+    )
+    return SpaceIndex(
+        title,
+        [IndexedMemo(m['name'], m['updateTime'][:10], m['snippet']) for m in memos],
+    )
+
+
+def render(indexes: Sequence[SpaceIndex]) -> str:
+    sections = [INSTRUCTIONS]
+    for index in indexes:
+        lines = [f'## {index.title}', '']
+        lines += [f'- {m.name} ({m.updated}): {m.snippet}' for m in index.memos] or [
+            f'No memos are tagged #{MEMORY_TAG} yet.'
+        ]
+        sections.append('\n'.join(lines) + '\n')
+    return '\n'.join(sections)
+
+
+def emit(output: dict[str, Any]) -> None:
+    json.dump(output, sys.stdout)
+    sys.stdout.write('\n')
+
+
+def main() -> int:
+    spaces_file = os.environ.get('AGENTS_MEMOS')
+    if not spaces_file:
+        return 0
+    try:
+        titles = read_space_titles(Path(spaces_file))
+        if not titles:
+            return 0
+        with Gateway(client_name='memo-index') as gateway:
+            spaces = resolve_spaces(gateway, titles)
+            indexes = [index_space(gateway, title, name) for title, name in spaces.items()]
+    except (MemoIndexError, GatewayError, OSError, ValueError, KeyError) as e:
+        message = f'The memo index could not be loaded: {type(e).__name__}: {e}'
+        print(f'memo-index: {message}', file=sys.stderr)
+        emit(
+            {
+                'systemMessage': message,
+                'hookSpecificOutput': {
+                    'hookEventName': 'SessionStart',
+                    'additionalContext': f'{message}. Tell the user, and list the memos manually.',
+                },
+            }
+        )
+        return 0
+    emit(
+        {
+            'hookSpecificOutput': {
+                'hookEventName': 'SessionStart',
+                'additionalContext': render(indexes),
+            }
+        }
+    )
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

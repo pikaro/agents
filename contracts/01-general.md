@@ -149,6 +149,15 @@ contracts already, and the fix is to follow it. Keep a correction for later
 sessions only with the boundary and reason the user gave, never as a broader ban
 than the one stated.
 
+A message the user sends while you work does not end or replace the active task,
+which keeps its priority. Where the message concerns the active task, apply it.
+Where it is about something else, the user has looked into it on the side and
+wants it recorded, not done now. Where the project has a plan, such as one in
+OpenProject, record the work, bugs and missing information from the message
+there. Otherwise list them in your summary. Then continue the active task.
+Answer a question in the message as far as you can without leaving the active
+task. Switch to the new subject only when the message tells you to.
+
 A finding within the scope the user defined for the work package is part of the
 work and gets a proposal, including cleanup and maintenance. Only decisions that
 belong to someone else and limitations of the tools are excluded.

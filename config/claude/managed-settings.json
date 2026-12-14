@@ -28,6 +28,18 @@
         "matcher": "AskUserQuestion"
       }
     ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "python3 /opt/agents/scripts/memo-index",
+            "statusMessage": "Loading agent memories",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

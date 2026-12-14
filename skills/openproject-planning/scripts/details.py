@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from gateway import Gateway, GatewayError
-from openproject import all_pages, custom_field_key, href_id
+from openproject import OpenProjectGateway, all_pages, custom_field_key, href_id
 from planning import Settings, add_settings_argument, load_plan, read_settings
 
 
@@ -170,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         settings = read_settings(args.settings)
         ids = resolve(settings, args.items)
-        with Gateway() as gateway:
+        with OpenProjectGateway() as gateway:
             print(render(fetch(gateway, settings, ids), args.max_chars))
     except (OSError, ValueError, GatewayError) as error:
         print(f"error: {error}", file=sys.stderr)

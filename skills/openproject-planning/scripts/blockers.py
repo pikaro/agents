@@ -57,7 +57,7 @@ def render(settings: Settings, snapshot: Snapshot, others_only: bool) -> str:
     def belongs_to_others(wp_id: int) -> bool:
         wp = wps[wp_id]
         return wp.type in settings.input_types and (wp.accountable is None
-                                                    or wp.accountable.href != snapshot.current_user)
+                                                    or wp.accountable.href not in snapshot.user_hrefs)
 
     rows = []
     for wp_id, wp in open_items.items():

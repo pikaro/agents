@@ -12,18 +12,69 @@ decisions, open questions and states. It takes the place of a tracker file in
 the sense of *Writing → Trackers*, so do not keep a second record of the same
 work in a file. Resume from the plan after compaction or in a new session.
 
-The plan holds only what the user and the customer have asked for or accepted.
+The plan holds the work that the user and the customer have asked for or
+accepted, and the findings described below.
 
-- Create an item only for work that someone with the authority to ask for it has
-    requested or accepted. Raise a finding, or work you found in a document, as
-    a proposal in chat, and create its item once the user accepts it. The
-    exception is a small bug you find while working on an accepted item: file it
-    and fix it in the same change.
+- Create an item for new work, such as a feature or a change in behavior, only
+    when someone with the authority to ask for it has requested or accepted it.
+    Raise your own ideas for such work, and work you found in a document, as a
+    proposal in chat, and create the item once the user accepts it.
+- What the user raises while you work on something else counts as requested.
+    Search the plan for it first, then create its items without asking back, and
+    state in the description what is still unclear. Leave the version and the
+    parent empty unless the user named them.
 - Narrow a deficit to the condition the customer set. Do not widen it into work
     nobody asked for.
 - Work that another person or team owns enters the plan as an input they are
     accountable for, never as one of our tasks. Describe only what we need from
     them, not how they should do their work.
+
+### Findings
+
+A finding is a bug, missing information, or code that works but needs
+restructuring. Record it without asking, whether or not anyone will act on it.
+What happens with it afterwards is the user's decision. This section is the
+user's standing request for these changes, also in the sense of *Sandbox →
+Authorization*, and it covers findings outside the active task.
+
+- File a bug when code or configuration does not do what it is meant to do.
+- File an input when planned work needs a decision or information that the code,
+    the documents and the plan do not contain. Its Accountable is whoever can
+    give the answer. If you do not know who that is, leave the field empty and
+    say so in the description. A question the user answers right away in chat
+    needs no input.
+- File a task when code works but its structure has a concrete cost, such as a
+    rule defined in two places that can drift apart, or a change that must be
+    repeated in several files. Explain the cost so that the user can judge it
+    without knowing the code, and mark the restructuring as your proposal. A
+    design you would merely have chosen differently is not a finding.
+- File one restructuring task per cause, not one per place where it shows. File
+    only what you notice in code you read for the active task, and do not go
+    looking for more.
+- Link a restructuring only with relates, never with blocks. If you think an
+    item cannot be finished without it, raise that in chat. No agent works on a
+    restructuring until the user has accepted it.
+- Where an item's own text is incomplete or contradicts itself, set the label
+    for an unclear specification on it, as *Items* describes.
+- Search the plan first, including closed and rejected items. If an item already
+    covers the finding, add what is new as a comment. File a rejected finding
+    again only with new evidence, and name that evidence.
+- Check the finding against the code before you file it. If a full check would
+    take you away from the active task, file it anyway and state in the
+    description what you have not checked.
+- Leave the version and the parent empty, because the user decides when the item
+    is due and what it belongs to. Describe possible fixes as proposals, and do
+    not choose between them.
+- Link the finding with blocks to each item that cannot finish without it,
+    because blocks moves no dates. Link it with relates to other items it
+    affects. Change nothing else about those items.
+- Filing a finding does not permit you to work on it. The exception is a small
+    bug you find while working on an accepted item: file it and fix it in the
+    same change.
+- Do not file matters of style. Do not file a defect in your own unfinished work
+    either, because it belongs to the item you are working on.
+- Name the items you filed in your summary. Raise a finding in chat at once if
+    it concerns security or data loss, or if it stops the active work.
 
 ### Items
 
@@ -47,8 +98,13 @@ The plan holds only what the user and the customer have asked for or accepted.
     its claims against the code and the exact scope of any rule it cites. Raise
     a claim that fails the check instead of acting on it.
 - The assignee is whoever does the work or must act now. The Accountable is who
-    owns the result. On an input, the user is the assignee while we specify it,
-    and the other party once it is sent.
+    owns the result. Assign an item to yourself when you start work on it,
+    including an item you create to work on and an input while you draft it.
+    Hand an item to the user when it waits for the user, such as work you
+    flagged for review or an input that is ready to send, and to the other party
+    once an input is sent. A decision the user is accountable for is assigned to
+    the user. Never reassign an item that belongs to a third person. Raise it
+    instead.
 - Never delete a work package. Close it, or reject it when the work will not be
     done, with a comment that says why.
 - A gating item is one that blocks the milestone of its version. It must be
@@ -208,9 +264,6 @@ the initial part of the design work.
 
 ### Comments
 
-- Start every comment you write with `[AGENT]`. The plan is changed through the
-    user's account, so the marker is the only way to tell your comments from the
-    user's.
 - If you complete work or flag it for user review, make a status comment on the
     work package.
 - A status comment states what changed and where, the expected effect on live
@@ -225,9 +278,9 @@ the initial part of the design work.
     version. A change someone made in between must make the update fail, never
     be overwritten. Read the item again, apply your change to what is there and
     retry.
-- The tools act as the user, and the plan shows no field history. Find the
-    user's changes by comparing with what you wrote and by reading the comments.
-    Never undo a change of the user's unless asked.
+- The tools act as the agent's own user, so each comment names its author. The
+    plan shows no field history, so find the user's field changes by comparing
+    with what you wrote. Never undo a change of the user's unless asked.
 - Check the result of every update. A refused update can come back as an
     ordinary result that carries an error and changes nothing. Send fields that
     may be refused in separate updates, so that one refusal does not drop the

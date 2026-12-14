@@ -10,8 +10,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from gateway import Gateway, GatewayError
-from openproject import all_pages, href_id
+from gateway import GatewayError
+from openproject import OpenProjectGateway, all_pages, href_id
 
 
 def build(raw: dict[str, Any], statuses: dict[str, str], versions: dict[str, str], labels: dict[str, str],
@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         text = args.comment_file.read_text().strip() if args.comment_file else args.comment
-        with Gateway() as gateway:
+        with OpenProjectGateway() as gateway:
             listing = gateway.call("search_work_packages", {"id": args.id, "level_of_detail": "full"})
             found = [w for w in listing["items"] if w["id"] == args.id]
             if len(found) != 1:

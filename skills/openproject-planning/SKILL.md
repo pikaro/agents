@@ -14,8 +14,8 @@ For a working day with the user, follow [daily-work.md](daily-work.md).
 
 ## Running the scripts
 
-Run a script by its path from the plan's working directory, without `-I`,
-because it imports the modules beside it:
+Run a script by its path from the workspace root, without `-I`, because it
+imports the modules beside it:
 
 ```sh
 python3 <skill folder>/scripts/milestones.py [--settings FILE] [--until YYYY-MM-DD] [--items]
@@ -27,10 +27,10 @@ python3 <skill folder>/scripts/details.py ITEM [ITEM ...] [--settings FILE] [--m
 python3 <skill folder>/scripts/update.py ID [--status NAME] [--version NAME] [--add-label NAME] [--remove-label NAME] [--set FIELD=VALUE] [--comment TEXT | --comment-file FILE]
 ```
 
-`--settings` names the plan's settings file. The default is `openproject.toml`
-in the current directory. The reports, and `details.py` given a Ref, read the
-whole plan, which takes about 20 seconds for 600 work packages, so allow a
-timeout of a few minutes.
+`--settings` names the plan's settings file. The default is
+`.agents/openproject.toml` in the workspace root. The reports, and `details.py`
+given a Ref, read the whole plan, which takes about 20 seconds for 600 work
+packages, so allow a timeout of a few minutes.
 
 ## Dependencies and deadlines
 
@@ -134,7 +134,7 @@ act on, with `details.py`.
 by deadline and then by remaining work. Input types and unclear items are left
 out. An item can start when each open item it must finish after is a simple
 decision of the user's own: an active, clear item of an input type whose
-Accountable is the user the gateway acts for, and which waits for nothing
+Accountable is a user named in `user_names`, and which waits for nothing
 itself.
 
 - `Decisions waited for` names those decisions.
@@ -187,45 +187,27 @@ instead of being overwritten, so read the item again and repeat.
 
 ## Settings
 
-Each plan has a TOML settings file, usually `openproject.toml` in its working
-directory:
+Each plan has a TOML settings file, `.agents/openproject.toml` in the workspace
+root by default. The first call of any report script without `--settings`
+creates it from [default-settings.toml](default-settings.toml), which documents
+every key, and stops with an error. Set `milestone_project` and
+`supporting_projects` in it before the next call, because they differ per plan
+and have no default. Set `non_working_days` if the working-day calendar differs
+from Saturdays and Sundays, and change `hours_per_day` if it is not 8. Review
+the type, status and label names against the instance.
 
-```toml
-# instance, for links
-url = "https://openproject.example"
-# project whose versions are the milestones
-milestone_project = 12
-# projects whose items feed those milestones
-supporting_projects = [13]
-# types whose remaining work is counted
-work_types = ["Task", "Bug", "Input"]
-# types whose version is derived from their contents
-summary_types = ["Epic"]
-# types of decisions and deliveries that work waits for
-input_types = ["Input"]
-# types of the deficits that deficits.py counts per milestone
-deficit_types = ["User story"]
-# open statuses that mean the item is not planned
-inactive_statuses = ["On hold"]
-# labels that mean the specification must be clarified before work starts
-unclear_labels = ["unclear"]
-# custom field that names an item, which shows as #id without it
-ref_field = "Ref"
-# custom fields that details.py shows
-detail_fields = ["Breaking", "Decision"]
-# working hours per working day, across everyone doing the counted work
-hours_per_day = 8
-# copy of the non-working days in OpenProject, which has no MCP tool for its calendar
-non_working_days = [2026-12-24, 2026-12-25]
-```
-
-`url`, `milestone_project` and `work_types` are required. Without
+`url`, `milestone_project`, `work_types` and `user_names` are required. Without
 `hours_per_day`, the report leaves out Available and Utilization, and
 `non_working_days` is then refused. Without `input_types`, `ready.py` lists only
 items with no open predecessor, and `blockers.py --others` lists nothing.
 `unclear.py` needs `unclear_labels`, and `deficits.py` needs `deficit_types`. An
 unknown key, type, status, label or custom field stops the script with an error
 that names it.
+
+`user_names` holds the display names of the user's accounts. An input counts as
+the user's own decision when its Accountable is one of them. The API hides the
+login and mail address of other users, so the name is the only key a script can
+match. A name that matches no account stops the script.
 
 ## Requirements
 

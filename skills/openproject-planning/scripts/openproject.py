@@ -6,7 +6,19 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from gateway import Gateway
+from gateway import Gateway, GatewayError
+
+
+class OpenProjectGateway(Gateway):
+    """Gateway that also raises for the refusals the OpenProject server reports as normal results."""
+
+    def call(self, tool: str, arguments: dict[str, Any] | None = None) -> Any:
+        result = super().call(tool, arguments)
+        # a refused request, such as a failed validation, comes back as {"error": ...}
+        if isinstance(result, dict) and result.keys() == {"error"}:
+            raise GatewayError(f"{tool}: {result['error']}")
+        return result
+
 
 _DURATION = re.compile(
     r"P(?:(?P<d>\d+(?:\.\d+)?)D)?(?:T(?:(?P<h>\d+(?:\.\d+)?)H)?(?:(?P<m>\d+(?:\.\d+)?)M)?(?:(?P<s>\d+(?:\.\d+)?)S)?)?")
@@ -73,13 +85,14 @@ class Snapshot:
     types: dict[str, bool]
     statuses: frozenset[str]
     labels: frozenset[str]
-    # href of the user the gateway acts for
-    current_user: str
+    # hrefs of the user's accounts, whose decisions are the user's own
+    user_hrefs: frozenset[str]
 
 
-def load(gateway: Gateway, project_ids: list[int], ref_field: str | None) -> Snapshot:
+def load(gateway: Gateway, project_ids: list[int], ref_field: str | None,
+         user_names: frozenset[str]) -> Snapshot:
     """Read every work package of the projects, closed ones included, with their relations."""
-    current_user = gateway.call("current_user")["_links"]["self"]["href"]
+    user_hrefs = _user_hrefs(gateway, user_names)
     statuses = {s["id"]: s for s in gateway.call("list_statuses")["_embedded"]["elements"]}
     types = {t["name"]: t["isMilestone"] for t in gateway.call("list_types")["_embedded"]["elements"]}
     ref_key = custom_field_key(gateway, ref_field) if ref_field else None
@@ -98,7 +111,18 @@ def load(gateway: Gateway, project_ids: list[int], ref_field: str | None) -> Sna
             relations[r["id"]] = Relation(r["id"], r["type"], href_id(links["from"]["href"]),
                                           href_id(links["to"]["href"]))
     return Snapshot(work_packages, tuple(relations.values()), versions, types,
-                    frozenset(s["name"] for s in statuses.values()), labels, current_user)
+                    frozenset(s["name"] for s in statuses.values()), labels, user_hrefs)
+
+
+def _user_hrefs(gateway: Gateway, names: frozenset[str]) -> frozenset[str]:
+    """Hrefs of the users with one of the display names, each of which must match an account."""
+    found: dict[str, set[str]] = {name: set() for name in names}
+    for user in all_pages(gateway, "search_users", {}):
+        if user["name"] in found:
+            found[user["name"]].add(user["_links"]["self"]["href"])
+    if missing := sorted(name for name, hrefs in found.items() if not hrefs):
+        raise ValueError(f"no user has the name: {', '.join(missing)}")
+    return frozenset(href for hrefs in found.values() for href in hrefs)
 
 
 def all_pages(gateway: Gateway, tool: str, arguments: dict[str, Any]) -> list[dict[str, Any]]:

@@ -1,7 +1,9 @@
 import argparse
 import csv
 import sys
+import tempfile
 import unittest
+import unittest.mock
 from collections.abc import Iterable
 from dataclasses import replace
 from datetime import date
@@ -9,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 
 import blockers
 import deficits
@@ -19,7 +22,7 @@ import unclear
 import update
 from gateway import Gateway
 from openproject import Principal, Relation, Snapshot, Version, WorkPackage
-from planning import Settings, check_links, plan_deadlines
+from planning import DEFAULT_SETTINGS_TEMPLATE, Settings, check_links, plan_deadlines, read_settings
 
 PLAN, MODULES = 1, 2
 M2, M3, M4, RELEASE = 10, 11, 12, 13
@@ -37,7 +40,8 @@ SETTINGS = Settings(url="https://op.example", milestone_project=PLAN, supporting
                     input_types=frozenset({"Input"}), deficit_types=frozenset({"User story"}),
                     inactive_statuses=frozenset({"On hold"}),
                     unclear_labels=frozenset({"unclear"}), ref_field="Ref", detail_fields=("Breaking", "Decision"),
-                    hours_per_day=None, non_working_days=frozenset())
+                    hours_per_day=None, non_working_days=frozenset(),
+                    user_names=frozenset({"Me"}))
 
 
 def item(wp_id: int, *versions: int, project: int = PLAN, kind: str = "Task", status: str = "New",
@@ -50,7 +54,7 @@ def item(wp_id: int, *versions: int, project: int = PLAN, kind: str = "Task", st
 def snapshot(items: list[WorkPackage], *edges: tuple[str, int, int]) -> Snapshot:
     return Snapshot({w.id: w for w in items}, tuple(Relation(i, k, a, b) for i, (k, a, b) in enumerate(edges)),
                     VERSIONS, {"Task": False, "Epic": False, "Input": False},
-                    frozenset({"New", "On hold", "Closed"}), frozenset({"unclear"}), ME.href)
+                    frozenset({"New", "On hold", "Closed"}), frozenset({"unclear"}), frozenset({ME.href}))
 
 
 def rows(table: str) -> dict[int, dict[str, str]]:
@@ -204,6 +208,20 @@ class Details(unittest.TestCase):
         self.assertIn("follows F-6 #6 Closed", shown)
         self.assertIn("What is wrong", shown)
         self.assertLess(shown.index("first"), shown.index("second"))
+
+
+class DefaultSettings(unittest.TestCase):
+    def test_default_file_is_created_once_and_needs_the_projects(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "openproject.toml"
+            with unittest.mock.patch("planning.DEFAULT_SETTINGS_PATH", path):
+                with self.assertRaisesRegex(ValueError, "milestone_project"):
+                    read_settings(path)
+            self.assertEqual(path.read_text(), DEFAULT_SETTINGS_TEMPLATE.read_text())
+            with self.assertRaisesRegex(ValueError, "milestone_project"):
+                read_settings(path)
+            path.write_text(path.read_text() + "milestone_project = 5\n")
+            self.assertEqual(read_settings(path).milestone_project, 5)
 
 
 if __name__ == "__main__":

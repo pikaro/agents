@@ -14,21 +14,29 @@ the project's own instructions and memory.
 2. **Unclear items.** Run `unclear.py` and go through the items with the user so
     their specifications can be clarified. This is the first agenda item.
     Remove the label once an item's gap is closed.
-3. **Agent batch.** Run `ready.py` and offer a batch of small items, in the
+3. **Findings.** Run `milestones.py --items --until` with today's date and go
+    through the findings under "No deadline" with the user, one line each:
+    agents file them without a version, and the user has not decided on them
+    yet. Leave out the tasks the user has accepted but not scheduled. For each
+    finding, the user names a version and, where it belongs to one, a parent,
+    puts it on hold or rejects it. A finding left undecided comes up again the
+    next day. A finding that blocks scheduled work has that work's deadline, so
+    it comes up under the blockers instead.
+4. **Agent batch.** Run `ready.py` and offer a batch of small items, in the
     format below. Implement the items the user checks.
-4. **Blockers.** Run `blockers.py` and discuss the items that are small
+5. **Blockers.** Run `blockers.py` and discuss the items that are small
     themselves but hold up the most work, nearest deadline first. A decision
     that takes more than a sentence to describe is raised here, in its own
     message if it needs one.
-5. **Loop.** Run `ready.py` and `blockers.py` again after the decisions and the
-    batch land, and repeat steps 3 and 4 until no new small item is ready and
+6. **Loop.** Run `ready.py` and `blockers.py` again after the decisions and the
+    batch land, and repeat steps 4 and 5 until no new small item is ready and
     no blocker can be settled in the session.
-6. **Push list.** Run `blockers.py --others` and list the inputs others still
+7. **Push list.** Run `blockers.py --others` and list the inputs others still
     owe, with the owner, the date they are needed by and what they hold up. The
     user decides whom to ask, and may choose not to.
-7. **Larger tasks.** Name a few larger ready items for the day. The user works
+8. **Larger tasks.** Name a few larger ready items for the day. The user works
     on them in separate sessions.
-8. **End of day.** When the user returns, report what was done and the actions
+9. **End of day.** When the user returns, report what was done and the actions
     the user must take, then run `milestones.py` and show the updated stats.
     Then run `deficits.py` and show its table, and name the open deficits that
     show 100% of work done, because a deficit is closed by hand.

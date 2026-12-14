@@ -6,14 +6,17 @@ versions set that date.
 """
 
 import argparse
+import shutil
 import tomllib
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from gateway import Gateway
-from openproject import Snapshot, Version, WorkPackage, load
+from openproject import OpenProjectGateway, Snapshot, Version, WorkPackage, load
+
+DEFAULT_SETTINGS_PATH = Path('.agents/openproject.toml')
+DEFAULT_SETTINGS_TEMPLATE = Path(__file__).resolve().parent.parent / 'default-settings.toml'
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,8 @@ class Settings:
     hours_per_day: float | None
     # besides Saturdays and Sundays
     non_working_days: frozenset[date]
+    # display names of the user's accounts, whose decisions are the user's own
+    user_names: frozenset[str]
 
 
 @dataclass(frozen=True)
@@ -63,6 +68,7 @@ _KEYS = {
     'detail_fields',
     'hours_per_day',
     'non_working_days',
+    'user_names',
 }
 
 # relation kinds that order two items: whether the from side comes first, and the link's name
@@ -80,12 +86,16 @@ def add_settings_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         '--settings',
         type=Path,
-        default=Path('.agents/openproject.toml'),
-        help='settings file of the plan (default: openproject.toml in the current directory)',
+        default=DEFAULT_SETTINGS_PATH,
+        help='settings file of the plan (default: .agents/openproject.toml in the workspace root)',
     )
 
 
 def read_settings(path: Path) -> Settings:
+    if not path.exists() and path == DEFAULT_SETTINGS_PATH:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(DEFAULT_SETTINGS_TEMPLATE, path)
+        raise ValueError(f'{path}: created with the defaults, now set milestone_project and supporting_projects')
     with path.open('rb') as file:
         raw = tomllib.load(file)
     if unknown := sorted(set(raw) - _KEYS):
@@ -135,6 +145,7 @@ def read_settings(path: Path) -> Settings:
         detail_fields=tuple(listed('detail_fields', str, must_exist=False)),
         hours_per_day=None if hours_per_day is None else float(hours_per_day),
         non_working_days=non_working_days,
+        user_names=frozenset(listed('user_names', str, must_exist=True)),
     )
 
 
@@ -152,9 +163,10 @@ def check_names(settings: Settings, snapshot: Snapshot) -> None:
 
 
 def load_plan(settings: Settings) -> Snapshot:
-    with Gateway() as gateway:
+    with OpenProjectGateway() as gateway:
         snapshot = load(
             gateway, [settings.milestone_project, *settings.supporting_projects], settings.ref_field,
+            settings.user_names,
         )
     check_names(settings, snapshot)
     check_links(snapshot)

@@ -40,7 +40,7 @@ def render(settings: Settings, snapshot: Snapshot) -> str:
     def is_own_open_decision(wp_id: int) -> bool:
         wp = wps[wp_id]
         return (wp.type in settings.input_types and is_active(settings, wp) and not is_unclear(settings, wp)
-                and wp.accountable is not None and wp.accountable.href == snapshot.current_user
+                and wp.accountable is not None and wp.accountable.href in snapshot.user_hrefs
                 and not open_predecessors(wp_id))
 
     rows = []
